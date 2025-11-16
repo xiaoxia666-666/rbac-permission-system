@@ -1,0 +1,13 @@
+// 包声明（图中写的是con，实际一般是com）
+package com.example.controller;
+
+// 导入的类
+import org.springframework.beans.factory.annotation.Autowired;
+import javax.servlet.http.HttpServletRequest;
+
+// 定义BaseController类
+public class BaseController {
+    // 自动注入HttpServletRequest对象
+    @Autowired
+    HttpServletRequest req;
+}
