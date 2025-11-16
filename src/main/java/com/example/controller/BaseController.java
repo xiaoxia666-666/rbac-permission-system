@@ -2,6 +2,7 @@
 package com.example.controller;
 
 // 导入的类
+import com.example.util.RedisUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import javax.servlet.http.HttpServletRequest;
 
@@ -10,4 +11,7 @@ public class BaseController {
     // 自动注入HttpServletRequest对象
     @Autowired
     HttpServletRequest req;
+
+    @Autowired
+    RedisUtil redisUtil;
 }
