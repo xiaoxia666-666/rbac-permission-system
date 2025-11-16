@@ -1,6 +1,7 @@
 package com.example.controller;
 
 // 导入对应的Service接口
+import com.example.common.lang.Result;
 import com.example.service.SysUserService;
 // 自动注入注解的包
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,8 +20,8 @@ public class TestController {
 
     // Get请求映射路径为/test
     @GetMapping("/test")
-    public Object test(){
+    public Result test(){
         // 调用Service的list方法并返回结果
-        return sysUserService.list();
+        return Result.succ(sysUserService.list());
     }
 }
