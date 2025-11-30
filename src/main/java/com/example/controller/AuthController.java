@@ -26,6 +26,10 @@ public class AuthController extends BaseController{
     public Result captcha() throws IOException {
         String key = UUID.randomUUID().toString();
         String  code = producer.createText();
+
+        key = "abcd";
+        code = "12345";
+
         System.out.println("/captcha");
         BufferedImage image = producer.createImage(code);
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();

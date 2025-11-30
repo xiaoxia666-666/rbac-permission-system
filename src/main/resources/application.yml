@@ -13,3 +13,8 @@ spring:
       password: xyammx237
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**Mapper.xml
+vuemanager:
+  jwt:
+    header: Authorization
+    expire: 604800
+    secret: "fi8n3439n439n31d9ne9343fdfet49h"
