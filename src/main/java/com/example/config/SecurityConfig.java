@@ -27,16 +27,18 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Autowired
     CaptchaFilter captchaFilter;
 
-//    @Autowired
-//    JwtAccessDeniedHandler jwtAccessDeniedHandler;
-//
-//    @Autowired
-//    JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
-//
-//    @Bean
-//    JwtAuthenticationFilter jwtAuthenticationFilter() throws Exception{
-//        return new JwtAuthenticationFilter(authenticationManager());
-//    }
+    @Autowired
+    JwtAccessDeniedHandler jwtAccessDeniedHandler;
+
+    @Autowired
+    JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+
+    @Bean
+    JwtAuthenticationFilter jwtAuthenticationFilter() throws Exception {
+        return new JwtAuthenticationFilter(authenticationManager());
+    }
+
+
 
     private static final String[] URL_WHITELIST={
             "/login",
@@ -63,11 +65,11 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
                 .and()
                 .exceptionHandling()
-//               .authenticationEntryPoint(jwtAuthenticationEntryPoint)
-//                .accessDeniedHandler(jwtAccessDeniedHandler)
+                .authenticationEntryPoint(jwtAuthenticationEntryPoint)
+                .accessDeniedHandler(jwtAccessDeniedHandler)
 
                 .and()
-//                .addFilter(jwtAuthenticationFilter())
+                .addFilter(jwtAuthenticationFilter())
                 .addFilterBefore(captchaFilter, UsernamePasswordAuthenticationFilter.class)
         ;
     }
