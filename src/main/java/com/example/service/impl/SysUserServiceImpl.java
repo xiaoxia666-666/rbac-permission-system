@@ -9,6 +9,7 @@ import com.example.service.SysMenuService;
 import com.example.service.SysRoleService;
 import com.example.service.SysUserService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.example.util.RedisUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -35,6 +36,9 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Autowired
     SysMenuService sysMenuService;
 
+    @Autowired
+    RedisUtil redisUtil;
+
     @Override
     public SysUser getByUsername(String username) {
         return getOne(new QueryWrapper<SysUser>().eq("username", username));
@@ -44,34 +48,61 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     // 注：原注释“//ROLE_admin,Role_normal”是角色标识示例
     @Override
     public String getUserAuthorityInfo(Long userId) {
+        SysUser sysUser = sysUserMapper.selectById(userId);
+
         String authority = "";
 
-        // 1. 获取用户关联的角色信息
-        List<SysRole> roles = sysRoleService.list(
-                new QueryWrapper<SysRole>()
-                        .inSql("id", "select role_id from sys_user_role where user_id = " + userId)
-        );
-        if (roles.size() > 0) {
-            // 将角色编码拼接为“ROLE_角色编码1,ROLE_角色编码2”格式
-            String roleCodes = roles.stream()
-                    .map(r -> "ROLE_" + r.getCode())
-                    .collect(Collectors.joining(","));
-            authority = roleCodes.concat(",");
-        }
 
-        // 2. 获取用户关联的菜单权限操作
-        List<Long> menuId = sysUserMapper.getNavMenuIds(userId);
-        if (menuId.size() > 0) {
-            // 根据菜单ID列表查询菜单信息
-            List<SysMenu> menus = sysMenuService.listByIds(menuId);
-            // 提取菜单的权限标识（如“sys:user:list”）并拼接为字符串
-            String menuPerms = menus.stream()
-                    .map(m -> m.getPerms())
-                    .collect(Collectors.joining(","));
-            authority = authority.concat(menuPerms);
-        }
+        if(redisUtil.hasKey("GrantedAuthority:"+ sysUser.getUsername())){
 
+            authority = (String)redisUtil.get("GrantedAuthority:"+ sysUser.getUsername());
+        }else {
+            //1. 获取角色信息
+            List<SysRole> roles = sysRoleService.list(new QueryWrapper<SysRole>()
+                    .inSql("id", "select role_id from sys_user_role where user_id=" + userId));
+
+            if (roles.size() > 0) {
+                String roleCodes = roles.stream().map(r -> "ROLE_" + r.getCode()).collect(Collectors.joining(","));
+                authority = roleCodes.concat(",");
+            }
+
+//2. 获取菜单操作权限
+            List<Long> menuId = sysUserMapper.getNavMenuIds(userId);
+
+            if (menuId.size() > 0) {
+                List<SysMenu> menus = sysMenuService.listByIds(menuId);
+                String menuPersms = menus.stream().map(m -> m.getPerms()).collect(Collectors.joining(","));
+                authority = authority.concat(menuPersms);
+            }
+
+            redisUtil.set("GrantedAuthority:" + sysUser.getUsername(), authority, 60 * 60);
+
+
+        }
         return authority;
     }
 
+    @Override
+    public void clearUserAuthorityInfo(String username) {
+        redisUtil.del("GrantedAuthority:" + username);
+    }
+
+    @Override
+    public void clearUserAuthorityInfoByRoleId(Long roleId) {
+        List<SysUser> sysUsers = this.list(new QueryWrapper<SysUser>()
+                .inSql("id", "select user_id from sys_user_role where role_id = " + roleId));
+
+        sysUsers.forEach(u -> {
+            this.clearUserAuthorityInfo(u.getUsername());
+        });
+    }
+
+    @Override
+    public void clearUserAuthorityInfoByMenuId(Long menuId) {
+        List<SysUser> sysUsers = sysUserMapper.listByMenuId(menuId);
+
+        sysUsers.forEach(u -> {
+            this.clearUserAuthorityInfo(u.getUsername());
+        });
+    }
 }
