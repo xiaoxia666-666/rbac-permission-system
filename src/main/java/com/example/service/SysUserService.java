@@ -9,4 +9,7 @@ public interface SysUserService extends IService<SysUser> {
 
     public SysUser getByUsername(String username);
 
+    String getUserAuthorityInfo(Long userId);
+
+
 }

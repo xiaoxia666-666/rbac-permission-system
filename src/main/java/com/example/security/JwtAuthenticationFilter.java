@@ -1,5 +1,8 @@
 package com.example.security;
 import cn.hutool.core.util.StrUtil;
+import com.example.entity.SysUser;
+import com.example.service.SysUserService;
+import com.example.service.impl.UserDetailServiceImpl;
 import com.example.util.JwtUtils;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -22,6 +25,12 @@ public class JwtAuthenticationFilter extends BasicAuthenticationFilter {
 
     @Autowired
     JwtUtils jwtUtils;
+
+    @Autowired
+    UserDetailServiceImpl userDetailService;
+
+    @Autowired
+    SysUserService sysUserService;
 
     public JwtAuthenticationFilter(AuthenticationManager authenticationManager) {
         super(authenticationManager);
@@ -46,8 +55,11 @@ public class JwtAuthenticationFilter extends BasicAuthenticationFilter {
         }
 
         String username = claim.getSubject();
+
+        SysUser sysUser = sysUserService.getByUsername(username);
+
         UsernamePasswordAuthenticationToken token =
-                new UsernamePasswordAuthenticationToken(username,  null,  Collections.emptyList());
+                new UsernamePasswordAuthenticationToken(username,  null, userDetailService.getUserAuthority(sysUser.getId()));
         SecurityContextHolder.getContext().setAuthentication(token);
 
         chain.doFilter(request, response);

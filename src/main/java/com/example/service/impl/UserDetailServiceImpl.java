@@ -5,6 +5,7 @@ import com.example.entity.SysUser;
 import com.example.service.SysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -37,6 +38,11 @@ public class UserDetailServiceImpl implements UserDetailsService {
 
     // 注释：用于获取用户的角色、菜单权限（当前逻辑未实现，返回null）
     public List<GrantedAuthority> getUserAuthority(Long userId) {
-        return null;
+
+        String authority = sysUserService.getUserAuthorityInfo(userId);
+        return AuthorityUtils.commaSeparatedStringToAuthorityList(authority);
+
+
+//        return null;
     }
 }
