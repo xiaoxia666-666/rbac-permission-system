@@ -23,7 +23,7 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
         httpServletResponse.setContentType("application/json;charset=UTF-8");
         ServletOutputStream outputStream = httpServletResponse.getOutputStream();
 
-        Result result = Result.fail(e.getMessage());
+        Result result = Result.fail("用户名和密码错误!");
         // 使用cn.hutool.json.JSONUtil处理JSON
         outputStream.write(JSONUtil.toJsonStr(result).getBytes("UTF-8"));
 
