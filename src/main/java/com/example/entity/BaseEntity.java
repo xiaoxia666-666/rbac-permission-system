@@ -13,6 +13,7 @@ public class BaseEntity implements Serializable {
     @TableId(value="id", type = IdType.AUTO)
     private long id;
     // 注意：图中把LocalDateTime写成了localDatetime（需修正为LocalDateTime）
+    private LocalDateTime created;
     private LocalDateTime updated;
     private Integer statu;
 }
