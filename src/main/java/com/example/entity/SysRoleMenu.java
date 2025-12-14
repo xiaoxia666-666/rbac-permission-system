@@ -1,6 +1,8 @@
 package com.example.entity;
 
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -13,8 +15,11 @@ import lombok.EqualsAndHashCode;
  * @since 2025-11-16
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
-public class SysRoleMenu extends BaseEntity {
+
+public class SysRoleMenu  {
+
+    @TableId(value="id",type = IdType.AUTO)
+    private Long id;
 
     private static final long serialVersionUID = 1L;
 
