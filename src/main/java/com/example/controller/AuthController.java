@@ -29,8 +29,8 @@ public class AuthController extends BaseController{
         String key = UUID.randomUUID().toString();
         String  code = producer.createText();
 
-        key = "abcd";
-        code = "12345";
+//        key = "abcd";
+//        code = "12345";
 
         System.out.println("/captcha");
         BufferedImage image = producer.createImage(code);
@@ -46,12 +46,13 @@ public class AuthController extends BaseController{
     @GetMapping("/sys/userInfo")
     public Result userInfo(Principal principal){
         SysUser sysUser = sysUserService.getByUsername(principal.getName());
+
         return Result.succ(MapUtil.builder()
                 .put("id",sysUser.getId())
                 .put("username",sysUser.getUsername())
                 .put("avatar",sysUser.getAvatar())
                 .put("created",sysUser.getCreated())
                 .map()
-        );
+        ) ;
     }
 }

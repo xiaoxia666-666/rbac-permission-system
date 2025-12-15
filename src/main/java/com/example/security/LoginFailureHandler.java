@@ -2,6 +2,7 @@ package com.example.security;
 
 import cn.hutool.json.JSONUtil;
 import com.example.common.lang.Result;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.stereotype.Component;
@@ -19,14 +20,17 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
     public void onAuthenticationFailure(HttpServletRequest httpServletRequest,
                                         HttpServletResponse httpServletResponse, AuthenticationException e)
             throws IOException, ServletException {
-        System.out.println("执行LoginFailureHandler的onAuthenticationFailure方法......");
+        System.out.println("执行了LoginFailureHandler中的onAuthenticationFailure方法……");
         httpServletResponse.setContentType("application/json;charset=UTF-8");
         ServletOutputStream outputStream = httpServletResponse.getOutputStream();
-
-        Result result = Result.fail("用户名和密码错误!");
-        // 使用cn.hutool.json.JSONUtil处理JSON
+        String errorMessage;
+        if (e instanceof BadCredentialsException) {
+            errorMessage = "用户名或密码错误";
+        }else {
+            errorMessage = "登录失败:" + e.getMessage();
+        }
+        Result result = Result.fail(errorMessage);
         outputStream.write(JSONUtil.toJsonStr(result).getBytes("UTF-8"));
-
         outputStream.flush();
         outputStream.close();
     }
