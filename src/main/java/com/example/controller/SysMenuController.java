@@ -8,6 +8,7 @@ import com.example.common.lang.Result;
 import com.example.entity.SysMenu;
 import com.example.entity.SysRoleMenu;
 import com.example.entity.SysUser;
+import lombok.var;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
@@ -34,12 +35,19 @@ public class SysMenuController extends BaseController {
     public Result nav(Principal principal){
         SysUser sysUser = sysUserService.getByUsername(principal.getName());
         String authorityInfo = sysUserService.getUserAuthorityInfo(sysUser.getId());
+        System.out.println("获取到的权限信息字符串: " + authorityInfo);
         String [] authorityInfoArray = StringUtils.tokenizeToStringArray(authorityInfo, ",");
+        System.out.println("权限信息数组: " + java.util.Arrays.toString(authorityInfoArray));
         List<SysMenuDto> navs = sysMenuService.getCurrentUserNav();
-        return Result.succ(MapUtil.builder()
+        System.out.println("菜单数量: " + navs.size());
+        
+        var result = Result.succ(MapUtil.builder()
                 .put("authorities", authorityInfoArray)
                 .put("nav", navs)
                 .map());
+        
+        System.out.println("最终返回的数据: " + result.getMsg());
+        return result;
     }
 
     @GetMapping("/info/{id}")

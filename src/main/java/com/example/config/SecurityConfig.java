@@ -36,7 +36,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
     @Bean
-    JwtAuthenticationFilter jwtAuthenticationFilter() throws Exception {
+    JwtAuthenticationFilter jwtAuthenticationFilter() throws Exception{
         return new JwtAuthenticationFilter(authenticationManager());
     }
 
@@ -44,13 +44,11 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     BCryptPasswordEncoder bCryptPasswordEncoder(){
         return new BCryptPasswordEncoder();
     }
-
     @Autowired
     UserDetailServiceImpl userDetailService;
 
     @Autowired
     JwtLogoutSuccessHandler jwtLogoutSuccessHandler;
-
 
     private static final String[] URL_WHITELIST={
             "/login",
@@ -87,12 +85,11 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .and()
                 .addFilter(jwtAuthenticationFilter())
                 .addFilterBefore(captchaFilter, UsernamePasswordAuthenticationFilter.class)
-        ;
+                ;
     }
 
     @Override
     protected void configure(AuthenticationManagerBuilder auth) throws Exception{
         auth.userDetailsService(userDetailService);
-
     }
 }

@@ -45,40 +45,46 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     }
 
 
-    // 注：原注释“//ROLE_admin,Role_normal”是角色标识示例
+    // 注：原注释"//ROLE_admin,Role_normal"是角色标识示例
     @Override
     public String getUserAuthorityInfo(Long userId) {
         SysUser sysUser = sysUserMapper.selectById(userId);
+        System.out.println("获取用户权限信息，用户ID: " + userId + ", 用户名: " + sysUser.getUsername());
 
         String authority = "";
 
 
         if(redisUtil.hasKey("GrantedAuthority:"+ sysUser.getUsername())){
-
+            System.out.println("从Redis缓存获取权限信息");
             authority = (String)redisUtil.get("GrantedAuthority:"+ sysUser.getUsername());
         }else {
+            System.out.println("从数据库计算权限信息");
             //1. 获取角色信息
             List<SysRole> roles = sysRoleService.list(new QueryWrapper<SysRole>()
                     .inSql("id", "select role_id from sys_user_role where user_id=" + userId));
 
+            System.out.println("用户角色数量: " + roles.size());
             if (roles.size() > 0) {
                 String roleCodes = roles.stream().map(r -> "ROLE_" + r.getCode()).collect(Collectors.joining(","));
                 authority = roleCodes.concat(",");
+                System.out.println("角色代码: " + roleCodes);
             }
 
 //2. 获取菜单操作权限
             List<Long> menuId = sysUserMapper.getNavMenuIds(userId);
+            System.out.println("用户菜单ID数量: " + menuId.size());
 
             if (menuId.size() > 0) {
                 List<SysMenu> menus = sysMenuService.listByIds(menuId);
                 String menuPersms = menus.stream().map(m -> m.getPerms()).collect(Collectors.joining(","));
                 authority = authority.concat(menuPersms);
+                System.out.println("菜单权限: " + menuPersms);
             }
 
             redisUtil.set("GrantedAuthority:" + sysUser.getUsername(), authority, 60 * 60);
-
-
+            System.out.println("权限信息已缓存: " + authority);
         }
+        System.out.println("最终权限信息: " + authority);
         return authority;
     }
 
