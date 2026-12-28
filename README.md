@@ -6,7 +6,7 @@
 
 ## 项目简介
 
-本项目采用前后端分离架构，前端使用 Vue.js 构建管理后台页面，后端使用 Spring Boot 提供 RESTful API。系统使用 Spring Security 和 JWT 完成身份认证与接口鉴权，使用 MyBatis-Plus 完成数据库操作，使用 MySQL 存储用户、角色、菜单及关联关系，使用 Redis 存储验证码等临时数据。
+本项目采用前后端分离架构，前端使用 Vue.js 构建管理后台页面，后端使用 Spring Boot 提供 RESTful API。系统使用 Spring Security 和 JWT 完成身份认证与接口鉴权，使用 MyBatis-Plus 完成数据库操作，使用 MySQL 存储用户、角色、菜单及关联关系，使用 Redis 存储验证码等临时数据。测试接口使用的工具是postman。
 
 系统主要解决企业应用中的权限控制问题，支持用户管理、角色管理、菜单管理、权限分配、动态路由和动态菜单等功能。不同角色登录后，只能访问已分配的菜单和功能，后端接口也会进行相应的权限校验。
 
